@@ -1,18 +1,7 @@
 {
- "as_of": "2026-12-06T20:20Z",
- "sig": "99cc47973b53",
- "tiles": 799,
+ "as_of": "2026-12-06T20:50Z",
+ "sig": "7b30ec79abcd",
+ "tiles": 800,
  "risk": 13,
- "dropped": [
-  "day1_s12",
-  "day1_ice",
-  "day2_s4",
-  "day2_s8",
-  "day2_s12",
-  "day2_ice",
-  "day3_s4",
-  "day3_s8",
-  "day3_s12",
-  "day3_ice"
- ]
+ "dropped": []
 }
