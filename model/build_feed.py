@@ -73,12 +73,19 @@ def get(url, tries=3, raw=False):
 
 
 def layer(path, lid):
+    base = {"where": "1=1", "outFields": "*", "returnGeometry": "true", "outSR": 4326,
+            "maxAllowableOffset": 0.02, "geometryPrecision": 3, "f": "json"}
     feats, off = [], 0
     while True:
-        q = urllib.parse.urlencode({"where": "1=1", "outFields": "*", "returnGeometry": "true", "outSR": 4326,
-                                    "maxAllowableOffset": 0.02, "geometryPrecision": 3, "f": "json",
-                                    "resultOffset": off, "resultRecordCount": 200})
+        q = urllib.parse.urlencode({**base, "resultOffset": off, "resultRecordCount": 200})
         d = get(f"{SVC}/{path}/MapServer/{lid}/query?{q}")
+        if "error" in d and off == 0 and "pagination" in str(d["error"]).lower():
+            # the service sometimes drops paging for a while; a layer fits in one unpaged reply
+            d = get(f"{SVC}/{path}/MapServer/{lid}/query?{urllib.parse.urlencode(base)}")
+            if "error" not in d:
+                if d.get("exceededTransferLimit"):
+                    raise urllib.error.URLError(f"{path}/{lid}: unpaged reply cut off at the record limit")
+                return d.get("features", [])
         if "error" in d:
             raise urllib.error.URLError(f"{path}/{lid}: {d['error']}")
         f = d.get("features", [])
