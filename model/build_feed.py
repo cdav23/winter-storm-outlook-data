@@ -108,8 +108,9 @@ def spans(rings):
             if y1 == y2:
                 continue
             lo, hi = min(y1, y2), max(y1, y2)
-            r0 = max(0, math.ceil((LAT1 - hi) / RES - 0.5))
-            r1 = min(GH - 1, math.floor((LAT1 - lo) / RES - 0.5))
+            # one spare row each way: rounding here must not drop a row, the test below decides
+            r0 = max(0, math.ceil((LAT1 - hi) / RES - 0.5) - 1)
+            r1 = min(GH - 1, math.floor((LAT1 - lo) / RES - 0.5) + 1)
             for r in range(r0, r1 + 1):
                 lat = LAT1 - (r + 0.5) * RES
                 if (y1 > lat) != (y2 > lat):
