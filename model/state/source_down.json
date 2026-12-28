@@ -1,5 +1,5 @@
 {
  "since": 1798476705.4171393,
- "runs": 1,
- "error": "HTTP Error 502: Bad Gateway"
+ "runs": 2,
+ "error": "<urlopen error outlooks/wpc_wssi/3: {'code': 500, 'message': 'Error handling service request :Cannot invoke \"com.esri.arcgis.discovery.routers.ArcGISServiceRouter.submit(java.util.concurrent.Callable)\" because \"this.y\" is null', 'details': []}>"
 }
