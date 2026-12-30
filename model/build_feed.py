@@ -26,6 +26,7 @@ newest in its group is dropped, and snow odds are kept consistent
 import datetime as dt
 import gzip
 import hashlib
+import html
 import json
 import math
 import re
@@ -37,6 +38,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import softfail
+from wpc_headline import headline
 
 HERE = Path(__file__).parent
 ROOT = HERE.parent
@@ -296,15 +298,15 @@ def build():
     wpc = {}
     try:
         t = get("https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=qpfhsd", raw=True)
-        t = re.sub(r"<[^>]+>", " ", t)
+        t = html.unescape(re.sub(r"<[^>]+>", " ", t)).replace("\r", "")
         t = t[t.find("Probabilistic Heavy Snow"):]
         flat = " ".join(t.split())
         m = re.search(r"(\d{3,4}) ([AP]M) ([A-Z]{3}) (\w{3}) (\w{3}) (\d+) \d{4}", flat)
-        h = re.search(r"\.\.\.(.+?)\.\.\.", flat)
+        h = headline(t)
         if m and h:
             hm = m.group(1)
             wpc = {"issued": f"{int(hm[:-2])}:{hm[-2:]} {m.group(2)} {m.group(3)} {m.group(4).upper()} {m.group(5).upper()} {m.group(6)}",
-                   "main": " ".join(h.group(1).split()).upper()[:300]}
+                   "main": h}
     except Exception as e:  # headline is a nice-to-have; keep the rest of the feed
         print("WPC discussion unavailable:", e)
 
